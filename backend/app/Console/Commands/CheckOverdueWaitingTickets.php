@@ -21,7 +21,7 @@ class CheckOverdueWaitingTickets extends Command
 
     protected $description = 'Alerts department staff about WAITING tickets not called within the expected wait time, once per ticket.';
 
-    public const EXPECTED_WAIT_MINUTES = 5;
+    public const EXPECTED_WAIT_MINUTES = 3;
 
     public function handle(NotificationService $notifications): int
     {

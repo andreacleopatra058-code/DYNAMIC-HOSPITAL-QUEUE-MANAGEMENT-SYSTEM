@@ -7,13 +7,13 @@ use App\Models\QueueTicket;
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * A patient still WAITING past the expected wait (5 min) raises exactly one
+ * A patient still WAITING past the expected wait (3 min) raises exactly one
  * staff alert for that department; the alert bell endpoint shows it only to
  * staff of that department and only until the ticket is called.
  */
 class OverdueWaitAlertTest extends NotificationTestCase
 {
-    public function test_ticket_waiting_over_five_minutes_alerts_once_and_only_the_departments_own_staff_see_it(): void
+    public function test_ticket_waiting_over_three_minutes_alerts_once_and_only_the_departments_own_staff_see_it(): void
     {
         [, $overdue] = $this->makeWaitingVisitAndTicket($this->cons);
         [, $fresh] = $this->makeWaitingVisitAndTicket($this->cons);

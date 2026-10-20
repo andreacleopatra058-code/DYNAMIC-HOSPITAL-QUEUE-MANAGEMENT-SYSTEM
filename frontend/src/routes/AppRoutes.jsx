@@ -85,16 +85,16 @@ const BILLING_MENU_ITEMS = [
 // separate sidebar entries rather than collapsed into one, per explicit
 // sign-off, even though the underlying data is identical across all four.
 const DOCTOR_MENU_ITEMS = [
-  { key: 'dashboard', label: 'Dashboard', icon: <DashboardOutlined />, path: '/doctor/dashboard', breadcrumb: ['Doctor', 'Dashboard'] },
+  { key: 'dashboard', label: 'Dashboard', icon: <DashboardOutlined />, path: '/doctor/dashboard', breadcrumb: ['Consultation', 'Dashboard'] },
   // "Queue" removed from the sidebar per explicit request — the route
   // itself (/doctor/queue) stays, since DoctorDashboardPage's stat cards
   // still link to it; Registration Queue/Laboratory Queue show identical
   // data via the same underlying page either way.
-  { key: 'registration-queue', label: 'Registration Queue', icon: <SolutionOutlined />, path: '/doctor/registration-queue', breadcrumb: ['Doctor', 'Registration Queue'] },
-  { key: 'laboratory-queue', label: 'Laboratory Queue', icon: <ExperimentOutlined />, path: '/doctor/laboratory-queue', breadcrumb: ['Doctor', 'Laboratory Queue'] },
-  { key: 'emergency', label: 'Emergency Confirmations', icon: <AlertOutlined />, path: '/doctor/emergency', breadcrumb: ['Doctor', 'Emergency Confirmations'] },
-  { key: 'notifications', label: 'Notification', icon: <BellOutlined />, path: '/doctor/notifications', breadcrumb: ['Doctor', 'Notification'] },
-  { key: 'settings', label: 'Settings', icon: <SettingOutlined />, path: '/doctor/settings', breadcrumb: ['Doctor', 'Settings'] },
+  { key: 'registration-queue', label: 'Consultation Queue', icon: <SolutionOutlined />, path: '/doctor/registration-queue', breadcrumb: ['Consultation', 'Consultation Queue'] },
+  { key: 'laboratory-queue', label: 'Result Queue', icon: <ExperimentOutlined />, path: '/doctor/laboratory-queue', breadcrumb: ['Consultation', 'Result Queue'] },
+  { key: 'emergency', label: 'Emergency Confirmations', icon: <AlertOutlined />, path: '/doctor/emergency', breadcrumb: ['Consultation', 'Emergency Confirmations'] },
+  { key: 'notifications', label: 'Notification', icon: <BellOutlined />, path: '/doctor/notifications', breadcrumb: ['Consultation', 'Notification'] },
+  { key: 'settings', label: 'Settings', icon: <SettingOutlined />, path: '/doctor/settings', breadcrumb: ['Consultation', 'Settings'] },
 ];
 
 // Queue / Patient Details / Perform Test all render the exact same

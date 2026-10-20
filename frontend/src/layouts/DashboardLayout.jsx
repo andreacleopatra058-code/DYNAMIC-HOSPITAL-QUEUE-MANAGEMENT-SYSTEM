@@ -67,7 +67,7 @@ export default function DashboardLayout({ menuItems }) {
             loading={switching}
             disabled={switching}
             onChange={handleRoleSwitch}
-            options={roles.map((role) => ({ label: role, value: role }))}
+            options={roles.map((role) => ({ label: role === 'Doctor' ? 'Consultation' : role, value: role }))}
             style={{ width: '100%' }}
           />
         )}

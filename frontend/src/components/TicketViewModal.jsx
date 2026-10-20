@@ -679,6 +679,14 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
   }
   footer.push(<Button key="close" onClick={onClose}>Close</Button>);
 
+  // Registration form cards: bolder, tinted header and a visible border with
+  // breathing room between cards so they read as separate sections.
+  const regCardStyle = { marginBottom: 20, border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden' };
+  const regCardStyles = {
+    header: { fontWeight: 700, fontSize: 15, background: '#f0f5ff', borderBottom: '1px solid #d9d9d9' },
+    body: { padding: 16 },
+  };
+
   const summary = (
     <Descriptions column={2} size="small" bordered style={{ marginBottom: 16 }}>
       <Descriptions.Item label="Patient">{patient?.name || '—'}</Descriptions.Item>
@@ -776,20 +784,24 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
     >
       {loading ? <Spin /> : error ? <Alert type="error" showIcon message={error} /> : record && (
         <>
-          {deptCode !== 'CONS' && deptCode !== 'LAB' && !isPharmForm && summary}
+          {deptCode !== 'REG' && deptCode !== 'CONS' && deptCode !== 'LAB' && !isPharmForm && summary}
 
           <Form form={form} layout="vertical">
-            {/* Not shown for REG — it's the same chief_complaint the
-                editable "Chief Complaint (optional)" field below already
-                covers, so showing it twice here would be redundant.
-                Doctor/Laboratory/Pharmacy still see it as read-only
-                reference for why the patient came in. */}
-            {deptCode !== 'CONS' && deptCode !== 'LAB' && chiefComplaintBlock}
+            {/* REG: one "Patient Details" section at the top (editable while
+                the ticket is in service, read-only otherwise) — replaces the
+                old summary + separate Patient Details card. */}
+            {deptCode === 'REG' && (
+              <Descriptions column={3} size="small" bordered style={{ marginBottom: 20 }}>
+                <Descriptions.Item label="Ticket">{ticket?.queue_number}</Descriptions.Item>
+                <Descriptions.Item label="Department">{ticket?.service?.department?.dept_name}</Descriptions.Item>
+                <Descriptions.Item label="Status">{formatStatusLabel(ticket?.status)}</Descriptions.Item>
+              </Descriptions>
+            )}
 
             {deptCode === 'REG' && (
-              isInService ? (
-                <>
-                  <Card title="Patient Details" size="small" style={{ marginBottom: 16 }}>
+              <Card title="Patient Details" size="small" style={regCardStyle} styles={regCardStyles}>
+                {isInService ? (
+                  <>
                     <Form.Item label="Full Name" name="name" rules={[{ required: true, message: 'Full name is required' }]} style={{ marginBottom: 10 }}>
                       <Input />
                     </Form.Item>
@@ -805,9 +817,29 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                     <Form.Item label="Chief Complaint (optional)" name="chief_complaint" style={{ marginBottom: 0 }}>
                       <TextArea rows={2} placeholder="Brief reason for the visit, if the patient mentions one" />
                     </Form.Item>
-                  </Card>
+                  </>
+                ) : (
+                  <Descriptions column={2} size="small" bordered>
+                    <Descriptions.Item label="Patient">{patient?.name || '—'}</Descriptions.Item>
+                    <Descriptions.Item label="Date of Birth">{patient?.date_of_birth ? dayjs(patient.date_of_birth).format('DD MMM YYYY') : '—'}</Descriptions.Item>
+                    <Descriptions.Item label="Gender">{patient?.gender || '—'}</Descriptions.Item>
+                    <Descriptions.Item label="Contact">{patient?.contact || '—'}</Descriptions.Item>
+                  </Descriptions>
+                )}
+              </Card>
+            )}
 
-                  <Card title="Patient Category" size="small" style={{ marginBottom: 16 }}>
+            {/* Not shown for REG — it's the same chief_complaint the
+                editable "Chief Complaint (optional)" field below already
+                covers, so showing it twice here would be redundant.
+                Doctor/Laboratory/Pharmacy still see it as read-only
+                reference for why the patient came in. */}
+            {deptCode !== 'CONS' && deptCode !== 'LAB' && chiefComplaintBlock}
+
+            {deptCode === 'REG' && (
+              isInService ? (
+                <>
+                  <Card title="Patient Category" size="small" style={regCardStyle} styles={regCardStyles}>
                     <Form.Item label="Patient Category" name="patient_type" rules={[{ required: true }]} style={{ marginBottom: 10 }}>
                       <Select options={[{ label: 'Normal', value: 'Normal' }, { label: 'Emergency', value: 'Emergency' }]} />
                     </Form.Item>
@@ -823,7 +855,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                     </Form.Item>
                   </Card>
 
-                  <Card title="Payment Method" size="small">
+                  <Card title="Payment Method" size="small" style={{ ...regCardStyle, marginBottom: 0 }} styles={regCardStyles}>
                     <Form.Item label="Payment Method" name="payment_method" rules={[{ required: true }]} style={{ marginBottom: 0 }}>
                       <Select options={[{ label: 'Cash', value: 'Cash' }, { label: 'Insurance', value: 'Insurance' }]} />
                     </Form.Item>
@@ -841,13 +873,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                     </Form.Item>
                   </Card>
                 </>
-              ) : (
-                <Descriptions column={1} size="small" bordered>
-                  <Descriptions.Item label="Date of Birth">{patient?.date_of_birth ? dayjs(patient.date_of_birth).format('DD MMM YYYY') : '—'}</Descriptions.Item>
-                  <Descriptions.Item label="Gender">{patient?.gender || '—'}</Descriptions.Item>
-                  <Descriptions.Item label="Contact">{patient?.contact || '—'}</Descriptions.Item>
-                </Descriptions>
-              )
+              ) : null
             )}
 
             {deptCode === 'CONS' && !isResultForm && (
