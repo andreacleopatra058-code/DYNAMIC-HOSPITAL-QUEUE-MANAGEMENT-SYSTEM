@@ -175,6 +175,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
   const liveFinalDiagnosis = Form.useWatch('final_diagnosis', form);
   const livePreliminaryDiagnosis = Form.useWatch('doctor_preliminary_diagnosis', form);
   const forwardChoice = Form.useWatch('referral_target', form);
+  const needsFinalReview = ['pharmacy', 'followup', 'none'].includes(forwardChoice);
 
   // Doctor + Registration share these (target department / doctor pick).
   const [departments, setDepartments] = useState([]);
@@ -456,6 +457,15 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
         extra = await form.validateFields(['refer_department_id', 'referral_reason', 'referral_notes']);
       } else if (values.referral_target === 'followup') {
         extra = await form.validateFields(['follow_up_date', 'follow_up_instructions']);
+      }
+
+      if (values.referral_target === 'laboratory' && selectedTestIds.length === 0 && !otherText.trim()) {
+        message.warning('Select at least one laboratory test (or write one under Others) before sending to Laboratory.');
+        return;
+      }
+      if (values.referral_target === 'pharmacy' && isResultReview && selectedMedicationIds.length === 0 && !medicationOtherText.trim()) {
+        message.warning('Select at least one medication (or write one under Others) before sending to Pharmacy.');
+        return;
       }
 
       setSubmitting(true);
@@ -772,7 +782,6 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
           <span className="billing-title__icon"><MedicineBoxOutlined /></span>
           <div>
             <div className="billing-title__main">Consultation — {ticket?.queue_number}</div>
-            <div className="billing-title__sub">Review the patient, record the consultation, then choose where the patient goes next.</div>
           </div>
         </div>
       ) : `${deptCode === 'REG' ? 'Register Patient' : 'View'} — ${ticket?.queue_number || ''}`}
@@ -881,19 +890,19 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                 <div>
                   {consultInfo}
                   {chiefComplaintBlock}
-                <Card title="Vital Signs" size="small" style={{ marginBottom: 16 }}>
+                <Card title="Vital Signs" size="small" style={regCardStyle} styles={regCardStyles}>
                   {isInService && !isResultReview ? (
                     <>
-                      <Form.Item label="Temperature (°C)" name="temperature" style={{ marginBottom: 10 }}>
+                      <Form.Item label="Temperature (°C)" name="temperature" rules={[{ required: true, message: 'Temperature is required' }]} style={{ marginBottom: 10 }}>
                         <InputNumber style={{ width: '100%' }} step={0.1} min={30} max={45} />
                       </Form.Item>
-                      <Form.Item label="Blood Pressure" name="blood_pressure" style={{ marginBottom: 10 }}>
+                      <Form.Item label="Blood Pressure" name="blood_pressure" rules={[{ required: true, message: 'Blood Pressure is required' }]} style={{ marginBottom: 10 }}>
                         <Input placeholder="e.g. 120/80" />
                       </Form.Item>
-                      <Form.Item label="Weight (kg)" name="weight" style={{ marginBottom: 10 }}>
+                      <Form.Item label="Weight (kg)" name="weight" rules={[{ required: true, message: 'Weight is required' }]} style={{ marginBottom: 10 }}>
                         <InputNumber style={{ width: '100%' }} step={0.1} min={0} max={500} />
                       </Form.Item>
-                      <Form.Item label="Pulse Rate (bpm)" name="pulse_rate" style={{ marginBottom: 0 }}>
+                      <Form.Item label="Pulse Rate (bpm)" name="pulse_rate" rules={[{ required: true, message: 'Pulse Rate is required' }]} style={{ marginBottom: 0 }}>
                         <InputNumber style={{ width: '100%' }} min={0} max={300} />
                       </Form.Item>
                     </>
@@ -909,13 +918,13 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                   )}
                 </Card>
 
-                <Card title="Consultation" size="small" style={{ marginBottom: 16 }}>
+                <Card title="Consultation" size="small" style={regCardStyle} styles={regCardStyles}>
                   {isInService && !isResultReview ? (
                     <>
-                      <Form.Item label="Symptoms" name="doctor_symptoms_notes">
+                      <Form.Item label="Symptoms" name="doctor_symptoms_notes" rules={[{ required: true, message: 'Symptoms are required' }]}>
                         <TextArea rows={2} placeholder="e.g. Fever 38.5C, mild headache" />
                       </Form.Item>
-                      <Form.Item label="Preliminary Diagnosis" name="doctor_preliminary_diagnosis" style={{ marginBottom: 0 }}>
+                      <Form.Item label="Preliminary Diagnosis" name="doctor_preliminary_diagnosis" rules={[{ required: true, message: 'Preliminary diagnosis is required' }]} style={{ marginBottom: 0 }}>
                         <TextArea rows={2} />
                       </Form.Item>
                     </>
@@ -936,12 +945,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                     already covers a completed round-trip, so an empty
                     checklist card isn't shown alongside it. */}
                 {(isInService ? !isResultReview : !hasLabResults) && (
-                  <Card title="Request Laboratory" size="small" style={{ marginBottom: 16 }}>
-                    {isInService && (
-                      <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
-                        Tick at least one test (or write one under Others) before choosing "Send to Laboratory" below.
-                      </Text>
-                    )}
+                  <Card title="Request Laboratory" size="small" style={regCardStyle} styles={regCardStyles}>
                     {catalogGroups.map((group) => {
                       const items = isInService ? group.items : group.items.filter((i) => selectedTestIds.includes(i.id));
                       if (!isInService && items.length === 0) return null;
@@ -979,7 +983,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                     data to show yet regardless of history. Historical
                     (completed-ticket) view stays data-driven. */}
                 {(isInService ? isResultReview : hasLabResults) && (
-                  <Card title="Laboratory Results" size="small" style={{ marginBottom: 16 }}>
+                  <Card title="Laboratory Results" size="small" style={regCardStyle} styles={regCardStyles}>
                     {labTestRows.length > 0 && (
                       <Table
                         size="small"
@@ -1001,7 +1005,7 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                 {/* Same rule as Laboratory Results above — only on "Result"
                     review while active; historical view stays as-is. */}
                 {(isInService ? isResultReview : true) && (
-                <Card title="Prescribe Medication" size="small" style={{ marginBottom: 16 }}>
+                <Card title="Prescribe Medication" size="small" style={regCardStyle} styles={regCardStyles}>
                   {isInService ? (
                     <>
                       <Text type="secondary" style={{ display: 'block', marginBottom: 12 }}>
@@ -1030,13 +1034,13 @@ export default function TicketViewModal({ ticket, open, onClose, onChanged, onTi
                 </Card>
                 )}
 
-                <Card title="Final Review &amp; Signature" size="small">
+                <Card title="Final Review &amp; Signature" size="small" style={{ ...regCardStyle, marginBottom: 0 }} styles={regCardStyles}>
                   {isInService ? (
                     <>
-                      <Form.Item label="Final Diagnosis" name="final_diagnosis" extra="Required before forwarding to Pharmacy." rules={[{ required: forwardChoice === 'pharmacy', message: 'Final diagnosis is required before forwarding to Pharmacy.' }]}>
+                      <Form.Item label="Final Diagnosis" name="final_diagnosis" extra="Required before sending to Pharmacy or completing the consultation." rules={[{ required: needsFinalReview, message: 'Final diagnosis is required before forwarding.' }]}>
                         <TextArea rows={2} />
                       </Form.Item>
-                      <Form.Item label="Treatment Plan" name="treatment_plan" rules={[{ required: forwardChoice === 'pharmacy', message: 'Treatment plan is required before forwarding to Pharmacy.' }]}>
+                      <Form.Item label="Treatment Plan" name="treatment_plan" rules={[{ required: needsFinalReview, message: 'Treatment plan is required before forwarding.' }]}>
                         <TextArea rows={2} />
                       </Form.Item>
                       <Form.Item label="Patient Signature — Name" name="patient_signature_name" rules={[{ required: forwardChoice === 'pharmacy', message: 'Patient signature (name) is required before forwarding to Pharmacy.' }]}>
